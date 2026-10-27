@@ -1,4 +1,4 @@
-import "@testing-library/jest-dom";
+﻿import "@testing-library/jest-dom/vitest";
 
 class MockEventSource {
   static readonly CONNECTING = 0;
