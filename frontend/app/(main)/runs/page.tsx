@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Play, Search, Filter, ExternalLink } from "lucide-react";
+import { Play, Search, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
@@ -37,7 +37,7 @@ export default function RunsPage() {
   const [page, setPage] = useState(1);
   const pageSize = 20;
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["runs", { search, status: statusFilter, page, pageSize }],
     queryFn: () =>
       api.listRuns({
@@ -86,11 +86,19 @@ export default function RunsPage() {
   };
 
   if (isLoading) return <LoadingState />;
-  if (error) return <div className="text-destructive">Error loading runs</div>;
+  if (error)
+    return (
+      <div role="alert" className="space-y-3">
+        <p className="text-destructive">Error loading runs</p>
+        <Button variant="outline" onClick={() => void refetch()}>
+          Retry
+        </Button>
+      </div>
+    );
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">Evaluation Runs</h1>
           <p className="text-muted-foreground">Monitor your evaluation executions</p>
@@ -103,19 +111,27 @@ export default function RunsPage() {
         </Button>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         <div className="relative max-w-sm">
           <Search className="text-muted-foreground absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2" />
           <Input
+            aria-label="Search runs..."
             placeholder="Search runs..."
             className="pl-8"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
           />
         </div>
         <Select
+          aria-label="statusFilter"
           value={statusFilter ?? "all"}
-          onValueChange={(v) => setStatusFilter(v === "all" ? null : v)}
+          onValueChange={(v) => {
+            setStatusFilter(v === "all" ? null : v);
+            setPage(1);
+          }}
         >
           <option value="all">All Status</option>
           <option value="running">Running</option>
@@ -123,9 +139,6 @@ export default function RunsPage() {
           <option value="failed">Failed</option>
           <option value="queued">Queued</option>
         </Select>
-        <Button variant="outline" size="sm">
-          <Filter className="h-4 w-4" />
-        </Button>
       </div>
 
       <Card>
@@ -180,7 +193,10 @@ export default function RunsPage() {
                     </td>
                     <td className="py-3 text-right">
                       <Button variant="ghost" size="sm" asChild>
-                        <Link href={`/runs/${run.id}`}>
+                        <Link
+                          href={`/runs/${run.id}`}
+                          aria-label={`View run ${run.evaluation_name}`}
+                        >
                           <ExternalLink className="h-4 w-4" />
                         </Link>
                       </Button>
@@ -192,6 +208,15 @@ export default function RunsPage() {
           </div>
         </CardContent>
       </Card>
+
+      {runs.length === 0 && (
+        <p
+          role="status"
+          className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm"
+        >
+          No runs found. Create one or adjust your filters.
+        </p>
+      )}
 
       {data && data.total > 0 && (
         <Pagination

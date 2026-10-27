@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Plus, Search, Filter } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select } from "@/components/ui/select";
 import { LoadingState } from "@/components/ui/loading-state";
+import type { EvaluationSummary } from "@/types/api";
 import { Pagination } from "@/components/ui/pagination";
 
 export default function EvaluationsPage() {
@@ -19,7 +20,7 @@ export default function EvaluationsPage() {
   const [page, setPage] = useState(1);
   const pageSize = 20;
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["evaluations", { search, status: statusFilter, page, pageSize }],
     queryFn: () =>
       api.listEvaluations({
@@ -33,17 +34,7 @@ export default function EvaluationsPage() {
   });
 
   const evaluations = useMemo(() => {
-    return (data?.items ?? []) as Array<{
-      id: string;
-      name: string;
-      provider: string;
-      model: string;
-      status: string;
-      tags: string[];
-      metrics: string[];
-      created_at: string;
-      updated_at: string;
-    }>;
+    return (data?.items ?? []) as EvaluationSummary[];
   }, [data?.items]);
 
   const getStatusColor = (status: string) => {
@@ -61,11 +52,19 @@ export default function EvaluationsPage() {
   };
 
   if (isLoading) return <LoadingState />;
-  if (error) return <div className="text-destructive">Error loading evaluations</div>;
+  if (error)
+    return (
+      <div role="alert" className="space-y-3">
+        <p className="text-destructive">Error loading evaluations</p>
+        <Button variant="outline" onClick={() => void refetch()}>
+          Retry
+        </Button>
+      </div>
+    );
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">Evaluations</h1>
           <p className="text-muted-foreground">Manage your evaluation definitions</p>
@@ -78,45 +77,49 @@ export default function EvaluationsPage() {
         </Button>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         <div className="relative max-w-sm">
           <Search className="text-muted-foreground absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2" />
           <Input
+            aria-label="Search evaluations..."
             placeholder="Search evaluations..."
             className="pl-8"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
           />
         </div>
         <Select
+          aria-label="statusFilter"
           value={statusFilter ?? "all"}
-          onValueChange={(v) => setStatusFilter(v === "all" ? null : v)}
+          onValueChange={(v) => {
+            setStatusFilter(v === "all" ? null : v);
+            setPage(1);
+          }}
         >
           <option value="all">All Status</option>
           <option value="active">Active</option>
           <option value="draft">Draft</option>
           <option value="archived">Archived</option>
         </Select>
-        <Button variant="outline" size="sm">
-          <Filter className="h-4 w-4" />
-        </Button>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-2 [&>a]:block">
         {evaluations.map((eval_) => (
           <Link key={eval_.id} href={`/evaluations/${eval_.id}`}>
             <Card className="cursor-pointer transition-shadow hover:shadow-md">
               <CardContent className="pt-4">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h3 className="font-semibold">{eval_.name}</h3>
                     <p className="text-muted-foreground text-sm">
                       {eval_.provider} · {eval_.model}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Badge className={getStatusColor(eval_.status)}>{eval_.status}</Badge>
-                    <Badge variant="secondary">{eval_.metrics.length} metrics</Badge>
                   </div>
                 </div>
                 <div className="mt-2 flex flex-wrap gap-1">
@@ -131,6 +134,15 @@ export default function EvaluationsPage() {
           </Link>
         ))}
       </div>
+
+      {evaluations.length === 0 && (
+        <p
+          role="status"
+          className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm"
+        >
+          No evaluations found. Create one or adjust your filters.
+        </p>
+      )}
 
       {data && data.total > 0 && (
         <Pagination

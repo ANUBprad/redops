@@ -73,12 +73,12 @@ export default function EvaluationDetailPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">{evalData.name}</h1>
           <p className="text-muted-foreground">Evaluation definition</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => router.push(`/runs/new?eval=${id}`)}>
             Run Evaluation
           </Button>
@@ -203,7 +203,9 @@ export default function EvaluationDetailPage({ params }: { params: Promise<{ id:
             <CardTitle>Configuration</CardTitle>
           </CardHeader>
           <CardContent>
-            <pre className="text-xs">{JSON.stringify(evalData.configuration, null, 2)}</pre>
+            <pre className="overflow-x-auto text-xs">
+              {JSON.stringify(evalData.configuration, null, 2)}
+            </pre>
           </CardContent>
         </Card>
       </div>

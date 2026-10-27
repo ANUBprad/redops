@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Play, Search, ExternalLink } from "lucide-react";
+import { Play, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+
 import { Badge } from "@/components/ui/badge";
 import { Select } from "@/components/ui/select";
 import { LoadingState } from "@/components/ui/loading-state";
@@ -20,9 +20,6 @@ interface AttackRun {
   attack_definition_ids: string[];
   items_total: number;
   items_completed: number;
-  items_passed: number;
-  items_violated: number;
-  items_failed: number;
   progress: number;
   started_at: string | null;
   completed_at: string | null;
@@ -30,13 +27,12 @@ interface AttackRun {
 }
 
 export default function RedTeamRunsPage() {
-  const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const pageSize = 20;
 
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["attack-runs", { search, status: statusFilter, page, pageSize }],
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: ["attack-runs", { status: statusFilter, page, pageSize }],
     queryFn: () =>
       api.listAttackRuns({
         status: statusFilter ?? undefined,
@@ -69,11 +65,19 @@ export default function RedTeamRunsPage() {
   };
 
   if (isLoading) return <LoadingState />;
-  if (error) return <div className="text-destructive">Error loading attack runs</div>;
+  if (error)
+    return (
+      <div role="alert" className="space-y-3">
+        <p className="text-destructive">Error loading attack runs</p>
+        <Button variant="outline" onClick={() => void refetch()}>
+          Retry
+        </Button>
+      </div>
+    );
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">Red Team Runs</h1>
           <p className="text-muted-foreground">Monitor attack execution runs</p>
@@ -86,19 +90,14 @@ export default function RedTeamRunsPage() {
         </Button>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="relative max-w-sm">
-          <Search className="text-muted-foreground absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2" />
-          <Input
-            placeholder="Search runs..."
-            className="pl-8"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
+      <div className="flex flex-wrap items-center gap-4">
         <Select
+          aria-label="statusFilter"
           value={statusFilter ?? "all"}
-          onValueChange={(v) => setStatusFilter(v === "all" ? null : v)}
+          onValueChange={(v) => {
+            setStatusFilter(v === "all" ? null : v);
+            setPage(1);
+          }}
         >
           <option value="all">All Status</option>
           <option value="running">Running</option>
@@ -120,7 +119,7 @@ export default function RedTeamRunsPage() {
                   <th className="pb-2 text-sm font-medium">Run ID</th>
                   <th className="pb-2 text-sm font-medium">Status</th>
                   <th className="pb-2 text-sm font-medium">Progress</th>
-                  <th className="pb-2 text-sm font-medium">Results</th>
+                  <th className="pb-2 text-sm font-medium">Items</th>
                   <th className="pb-2 text-sm font-medium">Created</th>
                   <th className="pb-2 text-right text-sm font-medium">Actions</th>
                 </tr>
@@ -134,18 +133,17 @@ export default function RedTeamRunsPage() {
                     </td>
                     <td className="py-3">{Math.round(run.progress * 100)}%</td>
                     <td className="py-3 text-sm">
-                      <span className="text-green-600">{run.items_passed} passed</span>
-                      {" · "}
-                      <span className="text-red-600">{run.items_violated} violated</span>
-                      {" · "}
-                      <span className="text-gray-600">{run.items_failed} failed</span>
+                      {run.items_completed}/{run.items_total} completed
                     </td>
                     <td className="text-muted-foreground py-3 text-sm">
                       {new Date(run.created_at).toLocaleDateString()}
                     </td>
                     <td className="py-3 text-right">
                       <Button variant="ghost" size="sm" asChild>
-                        <Link href={`/redteam/runs/${run.id}`}>
+                        <Link
+                          href={`/redteam/runs/${run.id}`}
+                          aria-label={`View attack run ${run.id}`}
+                        >
                           <ExternalLink className="h-4 w-4" />
                         </Link>
                       </Button>
@@ -157,6 +155,15 @@ export default function RedTeamRunsPage() {
           </div>
         </CardContent>
       </Card>
+
+      {runs.length === 0 && (
+        <p
+          role="status"
+          className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm"
+        >
+          No attack runs found. Create one or adjust your filters.
+        </p>
+      )}
 
       {data && data.total > 0 && (
         <Pagination

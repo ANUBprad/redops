@@ -5,7 +5,7 @@ export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {}
 
 const Table = React.forwardRef<HTMLTableElement, TableProps>(({ className, ...props }, ref) => (
   <div className="w-full overflow-auto">
-    <table className={cn("border-collapse text-sm", className)} ref={ref} {...props} />
+    <table className={cn("w-full border-collapse text-sm", className)} ref={ref} {...props} />
   </div>
 ));
 Table.displayName = "Table";
@@ -14,7 +14,7 @@ const TableHeader = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
-  <thead className={cn("[&_tr]:border-b", className)} ref={ref} {...props} />
+  <thead className={cn("bg-muted/60 [&_tr]:border-b", className)} ref={ref} {...props} />
 ));
 TableHeader.displayName = "TableHeader";
 
@@ -54,7 +54,10 @@ const TableHead = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <th
     ref={ref}
-    className={cn("text-muted-foreground h-12 px-4 text-left align-middle font-medium", className)}
+    className={cn(
+      "text-muted-foreground h-11 px-4 text-left align-middle text-xs font-semibold",
+      className,
+    )}
     {...props}
   />
 ));

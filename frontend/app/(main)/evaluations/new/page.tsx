@@ -45,6 +45,13 @@ export default function NewEvaluationPage() {
 
   return (
     <div className="space-y-6">
+      {createMutation.isError && (
+        <p role="alert" className="text-destructive text-sm">
+          {createMutation.error instanceof Error
+            ? createMutation.error.message
+            : "Unable to create. Please try again."}
+        </p>
+      )}
       <div>
         <h1 className="text-3xl font-bold">Create Evaluation</h1>
         <p className="text-muted-foreground">Define a new evaluation</p>
@@ -73,10 +80,10 @@ export default function NewEvaluationPage() {
               placeholder="What does this evaluation measure?"
             />
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="provider">Provider *</Label>
-              <Select value={provider} onValueChange={setProvider}>
+              <Select id="provider" value={provider} onValueChange={setProvider}>
                 <option value="openai">OpenAI</option>
                 <option value="anthropic">Anthropic</option>
                 <option value="google">Google</option>

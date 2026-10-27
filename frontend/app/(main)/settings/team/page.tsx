@@ -20,7 +20,11 @@ export default function TeamSettingsPage() {
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState("member");
 
-  const { data: orgs, isLoading: orgsLoading } = useQuery({
+  const {
+    data: orgs,
+    isLoading: orgsLoading,
+    error: orgsError,
+  } = useQuery({
     queryKey: ["organizations"],
     queryFn: () => api.listOrganizations(),
   });
@@ -28,13 +32,17 @@ export default function TeamSettingsPage() {
   const organizations = (orgs ?? []) as Organization[];
   const orgId = organizations[0]?.id;
 
-  const { data: members, isLoading: membersLoading } = useQuery({
+  const {
+    data: members,
+    isLoading: membersLoading,
+    error: membersError,
+  } = useQuery({
     queryKey: ["members", orgId],
     queryFn: () => api.listMembers(orgId!),
     enabled: !!orgId,
   });
 
-  const { data: invitations } = useQuery({
+  const { data: invitations, error: invitationsError } = useQuery({
     queryKey: ["invitations", orgId],
     queryFn: () => api.listInvitations(orgId!),
     enabled: !!orgId,
@@ -73,6 +81,13 @@ export default function TeamSettingsPage() {
 
   if (orgsLoading || membersLoading) return <LoadingState />;
 
+  if (orgsError || membersError || invitationsError)
+    return (
+      <p role="alert" className="text-destructive">
+        Team settings could not be loaded. Please reload to retry.
+      </p>
+    );
+
   if (!orgId) {
     return (
       <Card>
@@ -95,7 +110,7 @@ export default function TeamSettingsPage() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <CardTitle>Team Members</CardTitle>
             <Button size="sm" onClick={() => setShowInvite(!showInvite)}>
               <UserPlus className="mr-1 h-4 w-4" />
@@ -106,7 +121,7 @@ export default function TeamSettingsPage() {
         <CardContent className="space-y-4">
           {showInvite && (
             <div className="space-y-3 rounded-md border p-4">
-              <div className="grid grid-cols-[1fr_120px_auto] items-end gap-2">
+              <div className="grid grid-cols-1 items-end gap-2 sm:grid-cols-[1fr_120px_auto]">
                 <div className="space-y-2">
                   <Label>Email Address</Label>
                   <Input
@@ -142,7 +157,7 @@ export default function TeamSettingsPage() {
               {memberList.map((member) => (
                 <div
                   key={member.id}
-                  className="flex items-center justify-between rounded-md border p-3"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3"
                 >
                   <div className="flex items-center gap-3">
                     <div className="bg-muted flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium">
@@ -196,7 +211,7 @@ export default function TeamSettingsPage() {
               {invitationList.map((inv) => (
                 <div
                   key={inv.id}
-                  className="flex items-center justify-between rounded-md border p-3"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3"
                 >
                   <div>
                     <p className="text-sm font-medium">{inv.email}</p>

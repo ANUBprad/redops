@@ -1,41 +1,74 @@
 "use client";
 
-import { Bell, Moon, Search, Sun, User, Menu } from "lucide-react";
+import { Bell, ChevronRight, Menu, Moon, Sun } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTheme } from "@/providers/theme-provider";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useAuth } from "@/providers/auth-provider";
 
-interface TopNavProps {
-  onMenuToggle: () => void;
-}
-
-export function TopNav({ onMenuToggle }: TopNavProps) {
+export function TopNav({ onMenuToggle }: { onMenuToggle: () => void }) {
   const { toggleTheme, theme } = useTheme();
   const { user } = useAuth();
-
+  const section = usePathname().split("/")[1] || "dashboard";
+  const title =
+    section === "dashboard"
+      ? "Overview"
+      : section === "redteam"
+        ? "Red team"
+        : section === "api-keys"
+          ? "API keys"
+          : section.replaceAll("-", " ");
   return (
-    <header className="bg-card flex h-14 items-center justify-between gap-4 border-b px-4">
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" size="sm" className="lg:hidden" onClick={onMenuToggle}>
-          <Menu className="h-5 w-5" />
+    <header className="bg-card flex h-16 shrink-0 items-center justify-between gap-3 border-b px-4 sm:px-6 lg:px-8">
+      <div className="flex min-w-0 items-center gap-3 text-sm">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="lg:hidden"
+          onClick={onMenuToggle}
+          aria-label="Open navigation"
+        >
+          <Menu />
         </Button>
-        <div className="relative hidden sm:block">
-          <Search className="text-muted-foreground absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2" />
-          <Input placeholder="Search..." className="w-64 pl-8" />
-        </div>
+        <Link href="/dashboard" className="text-muted-foreground hidden sm:inline">
+          Workspace
+        </Link>
+        <ChevronRight
+          aria-hidden="true"
+          className="text-muted-foreground hidden h-3.5 w-3.5 sm:block"
+        />
+        <span className="truncate font-medium capitalize">{title}</span>
       </div>
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="sm">
-          <Bell className="h-4 w-4" />
+      <div className="flex items-center gap-1 sm:gap-2">
+        <Button variant="ghost" size="icon" asChild>
+          <Link href="/notifications" aria-label="Notifications">
+            <Bell />
+          </Link>
         </Button>
-        <Button variant="ghost" size="sm" onClick={toggleTheme}>
-          {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={toggleTheme}
+          aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+        >
+          {theme === "dark" ? <Sun /> : <Moon />}
         </Button>
-        <Button variant="ghost" size="sm">
-          <User className="h-4 w-4" />
-          <span className="ml-2 hidden text-sm md:inline">{user?.name ?? "Guest"}</span>
-        </Button>
+        <Link
+          href="/settings"
+          className="ml-2 flex items-center gap-2.5 border-l pl-4"
+          aria-label="Account settings"
+        >
+          <span
+            aria-hidden="true"
+            className="bg-secondary text-secondary-foreground flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold"
+          >
+            {(user?.name || "Guest").slice(0, 2).toUpperCase()}
+          </span>
+          <span className="hidden max-w-36 truncate text-sm font-medium md:inline">
+            {user?.name ?? "Guest"}
+          </span>
+        </Link>
       </div>
     </header>
   );

@@ -141,14 +141,14 @@ export default function RunDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">{runData.evaluation_name}</h1>
           <p className="text-muted-foreground">
             {runData.provider} · {runData.model} · Run ID: {runData.id}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {runData.verdict && (
             <Badge className={getVerdictColor(runData.verdict)}>
               {runData.verdict.toUpperCase()}
@@ -199,7 +199,9 @@ export default function RunDetailPage() {
             <CardTitle className="text-sm font-medium">Errors</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">{runData.items_failed}</div>
+            <div className="text-2xl font-bold text-red-700 dark:text-red-400">
+              {runData.items_failed}
+            </div>
             {runData.failure_reason && (
               <p className="text-muted-foreground text-xs">{runData.failure_reason}</p>
             )}

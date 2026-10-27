@@ -1,20 +1,33 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Shield, Mail, Database, Lock, User, Globe, FileText, Clock, AlertCircle } from "lucide-react";
+import {
+  Shield,
+  Mail,
+  Database,
+  Lock,
+  User,
+  Globe,
+  FileText,
+  Clock,
+  AlertCircle,
+} from "lucide-react";
 
 export const metadata = {
   title: "Terms of Service — RedOps",
-  description: "RedOps Terms of Service — governing the use of our AI evaluation, red teaming, and observability platform.",
+  description:
+    "RedOps Terms of Service — governing the use of our AI evaluation, red teaming, and observability platform.",
   openGraph: {
     title: "Terms of Service — RedOps",
-    description: "Terms of Service governing the use of our AI evaluation and red teaming platform.",
+    description:
+      "Terms of Service governing the use of our AI evaluation and red teaming platform.",
     type: "website",
     siteName: "RedOps",
   },
   twitter: {
     card: "summary",
     title: "Terms of Service — RedOps",
-    description: "Terms of Service governing the use of our AI evaluation and red teaming platform.",
+    description:
+      "Terms of Service governing the use of our AI evaluation and red teaming platform.",
   },
   robots: {
     index: true,
@@ -24,18 +37,24 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-background">
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border">
+    <div className="bg-background min-h-screen">
+      <nav className="bg-background/95 supports-[backdrop-filter]:bg-background/60 border-border fixed top-0 right-0 left-0 z-50 border-b backdrop-blur">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="text-xl font-bold">RedOps</span>
             </div>
             <div className="flex items-center gap-3">
-              <Link href="/" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              <Link
+                href="/"
+                className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors"
+              >
                 Home
               </Link>
-              <Link href="/login" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              <Link
+                href="/login"
+                className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors"
+              >
                 Sign In
               </Link>
               <Link href="/register">
@@ -51,9 +70,9 @@ export default function TermsPage() {
       <main className="pt-16">
         <section className="py-20 sm:py-24 lg:py-32">
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
+            <div className="mb-12 text-center">
               <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Terms of Service</h1>
-              <p className="mt-4 mx-auto max-w-2xl text-lg text-muted-foreground">
+              <p className="text-muted-foreground mx-auto mt-4 max-w-2xl text-lg">
                 Last updated: January 2025. By accessing or using RedOps, you agree to these terms.
               </p>
             </div>
@@ -64,11 +83,11 @@ export default function TermsPage() {
                 title="Acceptance of Terms"
                 icon={<FileText className="h-6 w-6" />}
                 items={[
-                  "By creating an account, accessing, or using the RedOps platform (\"RedOps\", \"the Platform\", \"we\", \"us\", or \"our\"), you agree to be bound by these Terms of Service (\"Terms\"). If you do not agree to these Terms, do not use the Platform.",
-                  "These Terms apply to all users, including individual users, organization administrators, and any person accessing the Platform on behalf of an organization (\"You\", \"Your\").",
+                  'By creating an account, accessing, or using the RedOps platform ("RedOps", "the Platform", "we", "us", or "our"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to these Terms, do not use the Platform.',
+                  'These Terms apply to all users, including individual users, organization administrators, and any person accessing the Platform on behalf of an organization ("You", "Your").',
                 ]}
               />
-              
+
               <TermsSection
                 number="2"
                 title="Eligibility & Accounts"
@@ -79,7 +98,7 @@ export default function TermsPage() {
                   "We reserve the right to refuse service, terminate accounts, or remove content at our discretion, including for violations of these Terms.",
                 ]}
               />
-              
+
               <TermsSection
                 number="3"
                 title="Organizations & Projects"
@@ -90,7 +109,7 @@ export default function TermsPage() {
                   "Projects are scoped to an Organization. Data and evaluations within a Project are accessible only to members of that Organization with appropriate roles.",
                 ]}
               />
-              
+
               <TermsSection
                 number="4"
                 title="Evaluation & Red Team Services"
@@ -104,7 +123,7 @@ export default function TermsPage() {
                   "The Platform executes evaluations asynchronously via Temporal workflows. Results are provided as-is without warranty of accuracy, completeness, or fitness for a particular purpose.",
                 ]}
               />
-              
+
               <TermsSection
                 number="5"
                 title="Third-Party AI Providers"
@@ -118,7 +137,7 @@ export default function TermsPage() {
                   "• Costs incurred with providers are your responsibility. RedOps provides cost estimates based on published pricing.",
                 ]}
               />
-              
+
               <TermsSection
                 number="6"
                 title="Data & Intellectual Property"
@@ -130,7 +149,7 @@ export default function TermsPage() {
                   "Anonymized Analytics: We may use anonymized, aggregated evaluation data to improve the Platform, publish benchmarks, or publish research. No identifiable information is included.",
                 ]}
               />
-              
+
               <TermsSection
                 number="7"
                 title="Acceptable Use"
@@ -147,13 +166,13 @@ export default function TermsPage() {
                   "We may suspend or terminate Your access for violations.",
                 ]}
               />
-              
+
               <TermsSection
                 number="8"
                 title="Disclaimer of Warranties"
                 icon={<AlertCircle className="h-6 w-6" />}
                 items={[
-                  "THE PLATFORM IS PROVIDED \"AS IS\" AND \"AS AVAILABLE\" WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO:",
+                  'THE PLATFORM IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO:',
                   "• MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE",
                   "• NON-INFRINGEMENT",
                   "• ACCURACY, COMPLETENESS, OR RELIABILITY OF EVALUATION RESULTS",
@@ -162,7 +181,7 @@ export default function TermsPage() {
                   "EVALUATION RESULTS ARE PROVIDED FOR INFORMATIONAL PURPOSES ONLY AND SHOULD NOT BE RELIED UPON FOR CRITICAL DECISIONS WITHOUT INDEPENDENT VERIFICATION.",
                 ]}
               />
-              
+
               <TermsSection
                 number="9"
                 title="Limitation of Liability"
@@ -176,7 +195,7 @@ export default function TermsPage() {
                   "OUR TOTAL AGGREGATE LIABILITY SHALL NOT EXCEED THE GREATER OF: (A) THE AMOUNT YOU PAID FOR THE SERVICE IN THE 12 MONTHS PRECEDING THE CLAIM, OR (B) $100 USD.",
                 ]}
               />
-              
+
               <TermsSection
                 number="10"
                 title="Indemnification"
@@ -189,7 +208,7 @@ export default function TermsPage() {
                   "• Your breach of these Terms.",
                 ]}
               />
-              
+
               <TermsSection
                 number="11"
                 title="Termination"
@@ -203,7 +222,7 @@ export default function TermsPage() {
                   "Upon termination, Your access ceases immediately. We will delete Your Data within 30 days unless retention is required by law. Provisions that should survive termination (IP rights, disclaimers, limitations of liability, indemnification) will survive.",
                 ]}
               />
-              
+
               <TermsSection
                 number="12"
                 title="Governing Law & Disputes"
@@ -212,7 +231,7 @@ export default function TermsPage() {
                   "These Terms are governed by the laws of the State of Delaware, USA, without regard to conflict of laws principles. Any disputes arising from these Terms will be resolved in the state or federal courts located in Delaware, and You consent to the exclusive jurisdiction of such courts.",
                 ]}
               />
-              
+
               <TermsSection
                 number="13"
                 title="Changes to Terms"
@@ -221,7 +240,7 @@ export default function TermsPage() {
                   "We may modify these Terms at any time. Material changes will be communicated via email (if you have a verified email) and/or a prominent notice in the Platform at least 30 days before they take effect. Your continued use after the effective date constitutes acceptance of the revised Terms.",
                 ]}
               />
-              
+
               <TermsSection
                 number="14"
                 title="General Provisions"
@@ -234,7 +253,7 @@ export default function TermsPage() {
                   "• Force Majeure: We are not liable for delays caused by events beyond our reasonable control.",
                 ]}
               />
-              
+
               <TermsSection
                 number="15"
                 title="Contact"
@@ -245,7 +264,7 @@ export default function TermsPage() {
               />
             </div>
 
-            <div className="mt-12 pt-8 border-t border-border">
+            <div className="border-border mt-12 border-t pt-8">
               <Link href="/privacy" className="text-primary hover:underline">
                 Read our Privacy Policy →
               </Link>
@@ -268,17 +287,19 @@ function TermsSection({ number, title, icon, items }: TermsSectionProps) {
   return (
     <section>
       <div className="flex gap-4">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-lg shrink-0">
+        <div className="bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg font-bold">
           {number}
         </div>
         <div className="flex-1">
-          <div className="flex items-center gap-3 mb-3">
+          <div className="mb-3 flex items-center gap-3">
             <div className="text-primary">{icon}</div>
             <h2 className="text-xl font-semibold">{title}</h2>
           </div>
-          <div className="ml-10 space-y-2 text-muted-foreground text-sm">
+          <div className="text-muted-foreground ml-10 space-y-2 text-sm">
             {items.map((item, i) => (
-              <p key={i} className="leading-relaxed">{item}</p>
+              <p key={i} className="leading-relaxed">
+                {item}
+              </p>
             ))}
           </div>
         </div>

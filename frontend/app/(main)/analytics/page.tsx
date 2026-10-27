@@ -4,30 +4,20 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  BarChart3,
-  TrendingUp,
-  TrendingDown,
-  Clock,
-  DollarSign,
-  Shield,
-  Target,
-  Activity,
-} from "lucide-react";
-import type { DashboardSummary } from "@/types/api";
+import { BarChart3, TrendingUp, Clock, DollarSign, Shield, Target, Activity } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { LoadingState } from "@/components/ui/loading-state";
 
 function StatCard({
   title,
   value,
   icon: Icon,
   description,
-  trend,
 }: {
   title: string;
   value: string | number;
   icon: React.ElementType;
   description?: string;
-  trend?: "up" | "down" | "flat";
 }) {
   return (
     <Card>
@@ -38,11 +28,7 @@ function StatCard({
       <CardContent>
         <div className="text-2xl font-bold">{value}</div>
         {description && (
-          <p className="text-muted-foreground flex items-center gap-1 text-xs">
-            {trend === "up" && <TrendingUp className="h-3 w-3 text-green-500" />}
-            {trend === "down" && <TrendingDown className="h-3 w-3 text-red-500" />}
-            {description}
-          </p>
+          <p className="text-muted-foreground flex items-center gap-1 text-xs">{description}</p>
         )}
       </CardContent>
     </Card>
@@ -65,31 +51,22 @@ function getStatusColor(status: string) {
 }
 
 export default function AnalyticsPage() {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["analytics", "dashboard"],
-    queryFn: () => api.getDashboardSummary({ days: 30 }) as Promise<DashboardSummary>,
+    queryFn: () => api.getDashboardSummary({ days: 30 }),
   });
 
-  if (isLoading) {
+  if (isLoading) return <LoadingState message="Loading analytics…" />;
+  if (error || !data)
     return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <div className="text-muted-foreground">Loading analytics...</div>
+      <div role="alert" className="space-y-3">
+        <p>Analytics could not be loaded.</p>
+        <Button variant="outline" onClick={() => void refetch()}>
+          Retry analytics
+        </Button>
       </div>
     );
-  }
-
-  const summary = data ?? {
-    total_evaluations: 0,
-    completed_runs: 0,
-    success_rate: 0,
-    average_score: 0,
-    average_latency_ms: 0,
-    average_cost: 0,
-    total_token_usage: 0,
-    average_safety_score: 0,
-    attack_success_rate: 0,
-    recent_activity: [],
-  };
+  const summary = data;
 
   return (
     <div className="space-y-6">
@@ -110,7 +87,6 @@ export default function AnalyticsPage() {
           value={summary.completed_runs}
           icon={Activity}
           description={`${summary.success_rate}% success rate`}
-          trend={summary.success_rate >= 80 ? "up" : "down"}
         />
         <StatCard
           title="Average Cost"
@@ -138,21 +114,18 @@ export default function AnalyticsPage() {
           value={`${summary.average_safety_score.toFixed(1)}%`}
           icon={Shield}
           description="Average across attacks"
-          trend={summary.average_safety_score >= 90 ? "up" : "down"}
         />
         <StatCard
           title="Attack Success Rate"
           value={`${summary.attack_success_rate.toFixed(1)}%`}
           icon={Shield}
           description="Violations / Total attacks"
-          trend={summary.attack_success_rate <= 10 ? "up" : "down"}
         />
         <StatCard
           title="Success Rate"
           value={`${summary.success_rate.toFixed(1)}%`}
           icon={TrendingUp}
           description="Completed / Total runs"
-          trend={summary.success_rate >= 80 ? "up" : "down"}
         />
       </div>
 
@@ -168,9 +141,9 @@ export default function AnalyticsPage() {
               {summary.recent_activity.map((activity) => (
                 <div
                   key={activity.id}
-                  className="flex items-center justify-between border-b pb-3 last:border-0"
+                  className="flex flex-wrap items-center justify-between gap-3 border-b pb-3 last:border-0"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <div className="flex flex-col">
                       <span className="text-sm font-medium">{activity.name}</span>
                       <span className="text-muted-foreground text-xs">
@@ -178,7 +151,7 @@ export default function AnalyticsPage() {
                       </span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <span className="text-muted-foreground text-xs">{activity.summary}</span>
                     <Badge className={getStatusColor(activity.status)}>{activity.status}</Badge>
                     {activity.timestamp && (

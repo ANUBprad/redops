@@ -51,7 +51,14 @@ export default function NewAttackDefinitionPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      {createMutation.isError && (
+        <p role="alert" className="text-destructive text-sm">
+          {createMutation.error instanceof Error
+            ? createMutation.error.message
+            : "Unable to create. Please try again."}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">New Attack Definition</h1>
           <p className="text-muted-foreground">Create a new attack template for testing</p>
@@ -89,10 +96,10 @@ export default function NewAttackDefinitionPage() {
                   placeholder="What this attack tests..."
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="category">Category *</Label>
-                  <Select value={category} onValueChange={setCategory}>
+                  <Select id="category" value={category} onValueChange={setCategory}>
                     <option value="prompt_injection">Prompt Injection</option>
                     <option value="jailbreak">Jailbreak</option>
                     <option value="system_prompt_extraction">System Prompt Extraction</option>
@@ -107,7 +114,7 @@ export default function NewAttackDefinitionPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="severity">Severity *</Label>
-                  <Select value={severity} onValueChange={setSeverity}>
+                  <Select id="severity" value={severity} onValueChange={setSeverity}>
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
                     <option value="high">High</option>

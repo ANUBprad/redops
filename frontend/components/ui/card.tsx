@@ -10,7 +10,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
     <div
       ref={ref}
       className={cn(
-        "bg-card text-card-foreground rounded-lg border shadow-sm",
+        "bg-card text-card-foreground rounded-xl border shadow-sm shadow-slate-950/[0.025]",
         variant === "outline" && "border-2",
         variant === "ghost" && "border-transparent shadow-none",
         className,

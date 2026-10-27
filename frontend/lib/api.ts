@@ -1,4 +1,9 @@
-import { type PaginatedResponse, type UUID } from "@/types/api";
+import {
+  type DashboardSummary,
+  type SafetyTrend,
+  type PaginatedResponse,
+  type UUID,
+} from "@/types/api";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
@@ -374,7 +379,7 @@ export const api = {
       if (v !== undefined) qs.set(k, String(v));
     }
     const query = qs.toString() ? `?${qs.toString()}` : "";
-    return request<unknown>(`/analytics/dashboard${query}`);
+    return request<DashboardSummary>(`/analytics/dashboard${query}`);
   },
   getHistoricalTrends: (params: Record<string, string | number | undefined> = {}) => {
     const qs = new URLSearchParams();
@@ -406,7 +411,7 @@ export const api = {
       if (v !== undefined) qs.set(k, String(v));
     }
     const query = qs.toString() ? `?${qs.toString()}` : "";
-    return request<unknown>(`/analytics/safety${query}`);
+    return request<SafetyTrend>(`/analytics/safety${query}`);
   },
   getLeaderboard: (params: Record<string, string | number | undefined> = {}) => {
     const qs = new URLSearchParams();

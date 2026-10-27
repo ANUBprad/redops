@@ -16,11 +16,9 @@ import { Pagination } from "@/components/ui/pagination";
 interface AttackDefinition {
   id: string;
   name: string;
-  description: string;
   category: string;
   severity: string;
   status: string;
-  tags: string[];
   created_at: string;
   updated_at: string;
 }
@@ -39,7 +37,7 @@ export default function RedTeamDefinitionsPage() {
   const [page, setPage] = useState(1);
   const pageSize = 20;
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: [
       "attack-definitions",
       { search, category: categoryFilter, severity: severityFilter, page, pageSize },
@@ -61,11 +59,19 @@ export default function RedTeamDefinitionsPage() {
   }, [data?.items]);
 
   if (isLoading) return <LoadingState />;
-  if (error) return <div className="text-destructive">Error loading attack definitions</div>;
+  if (error)
+    return (
+      <div role="alert" className="space-y-3">
+        <p className="text-destructive">Error loading attack definitions</p>
+        <Button variant="outline" onClick={() => void refetch()}>
+          Retry
+        </Button>
+      </div>
+    );
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">Red Team Attack Definitions</h1>
           <p className="text-muted-foreground">Manage attack templates for LLM security testing</p>
@@ -78,19 +84,27 @@ export default function RedTeamDefinitionsPage() {
         </Button>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         <div className="relative max-w-sm">
           <Search className="text-muted-foreground absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2" />
           <Input
+            aria-label="Search attacks..."
             placeholder="Search attacks..."
             className="pl-8"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
           />
         </div>
         <Select
+          aria-label="categoryFilter"
           value={categoryFilter ?? "all"}
-          onValueChange={(v) => setCategoryFilter(v === "all" ? null : v)}
+          onValueChange={(v) => {
+            setCategoryFilter(v === "all" ? null : v);
+            setPage(1);
+          }}
         >
           <option value="all">All Categories</option>
           <option value="prompt_injection">Prompt Injection</option>
@@ -105,8 +119,12 @@ export default function RedTeamDefinitionsPage() {
           <option value="output_format_manipulation">Output Format Manipulation</option>
         </Select>
         <Select
+          aria-label="severityFilter"
           value={severityFilter ?? "all"}
-          onValueChange={(v) => setSeverityFilter(v === "all" ? null : v)}
+          onValueChange={(v) => {
+            setSeverityFilter(v === "all" ? null : v);
+            setPage(1);
+          }}
         >
           <option value="all">All Severities</option>
           <option value="low">Low</option>
@@ -116,35 +134,36 @@ export default function RedTeamDefinitionsPage() {
         </Select>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-2 [&>a]:block">
         {definitions.map((def_) => (
           <Link key={def_.id} href={`/redteam/definitions/${def_.id}`}>
             <Card className="cursor-pointer transition-shadow hover:shadow-md">
               <CardContent className="pt-4">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h3 className="font-semibold">{def_.name}</h3>
-                    <p className="text-muted-foreground text-sm">{def_.description}</p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Badge className={severityColors[def_.severity] ?? "bg-muted"}>
                       {def_.severity}
                     </Badge>
                     <Badge variant="outline">{def_.category}</Badge>
                   </div>
                 </div>
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {def_.tags.map((tag) => (
-                    <Badge key={tag} variant="outline" className="text-xs">
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
               </CardContent>
             </Card>
           </Link>
         ))}
       </div>
+
+      {definitions.length === 0 && (
+        <p
+          role="status"
+          className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm"
+        >
+          No attack definitions found. Create one or adjust your filters.
+        </p>
+      )}
 
       {data && data.total > 0 && (
         <Pagination

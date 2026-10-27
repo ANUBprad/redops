@@ -77,6 +77,13 @@ export default function NewAttackRunPage() {
 
   return (
     <div className="space-y-6">
+      {createMutation.isError && (
+        <p role="alert" className="text-destructive text-sm">
+          {createMutation.error instanceof Error
+            ? createMutation.error.message
+            : "Unable to create. Please try again."}
+        </p>
+      )}
       <div>
         <h1 className="text-3xl font-bold">New Attack Run</h1>
         <p className="text-muted-foreground">
@@ -99,7 +106,7 @@ export default function NewAttackRunPage() {
               placeholder="e.g., uuid-1, uuid-2, uuid-3"
             />
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="target-provider">Target Provider</Label>
               <Select

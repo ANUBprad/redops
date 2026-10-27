@@ -111,7 +111,7 @@ export default function ReportsPage() {
           <CardContent>
             <div className="text-2xl font-bold">
               {summary?.average_safety_score != null
-                ? `${(summary.average_safety_score * 100).toFixed(1)}%`
+                ? `${summary.average_safety_score.toFixed(1)}%`
                 : "—"}
             </div>
           </CardContent>

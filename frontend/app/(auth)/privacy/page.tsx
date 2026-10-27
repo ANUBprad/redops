@@ -4,7 +4,8 @@ import { Shield, Mail, Database, Lock, User, Globe, FileText } from "lucide-reac
 
 export const metadata = {
   title: "Privacy Policy — RedOps",
-  description: "RedOps Privacy Policy — how we collect, use, and protect your information when you use our AI evaluation and red teaming platform.",
+  description:
+    "RedOps Privacy Policy — how we collect, use, and protect your information when you use our AI evaluation and red teaming platform.",
   openGraph: {
     title: "Privacy Policy — RedOps",
     description: "How we collect, use, and protect your information.",
@@ -24,18 +25,24 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-background">
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border">
+    <div className="bg-background min-h-screen">
+      <nav className="bg-background/95 supports-[backdrop-filter]:bg-background/60 border-border fixed top-0 right-0 left-0 z-50 border-b backdrop-blur">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="text-xl font-bold">RedOps</span>
             </div>
             <div className="flex items-center gap-3">
-              <Link href="/" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              <Link
+                href="/"
+                className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors"
+              >
                 Home
               </Link>
-              <Link href="/login" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              <Link
+                href="/login"
+                className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors"
+              >
                 Sign In
               </Link>
               <Link href="/register">
@@ -51,10 +58,11 @@ export default function PrivacyPage() {
       <main className="pt-16">
         <section className="py-20 sm:py-24 lg:py-32">
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
+            <div className="mb-12 text-center">
               <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Privacy Policy</h1>
-              <p className="mt-4 mx-auto max-w-2xl text-lg text-muted-foreground">
-                Last updated: January 2025. This policy describes how RedOps collects, uses, and protects your information.
+              <p className="text-muted-foreground mx-auto mt-4 max-w-2xl text-lg">
+                Last updated: January 2025. This policy describes how RedOps collects, uses, and
+                protects your information.
               </p>
             </div>
 
@@ -72,7 +80,7 @@ export default function PrivacyPage() {
                   "• Usage metadata: IP address (for rate limiting), user agent, timestamps, and feature usage.",
                 ]}
               />
-              
+
               <PrivacySection
                 number="2"
                 title="How We Use Your Information"
@@ -88,7 +96,7 @@ export default function PrivacyPage() {
                   "• Comply with legal obligations and enforce our Terms of Service.",
                 ]}
               />
-              
+
               <PrivacySection
                 number="3"
                 title="Data Storage & Retention"
@@ -103,7 +111,7 @@ export default function PrivacyPage() {
                   "• Rate limit / audit metadata: Retained for 90 days.",
                 ]}
               />
-              
+
               <PrivacySection
                 number="4"
                 title="Third-Party Providers & Data Sharing"
@@ -116,7 +124,7 @@ export default function PrivacyPage() {
                   "We do not sell your data. We do not use your data to train our own models. Provider API keys are stored encrypted and only used to proxy your evaluation requests.",
                 ]}
               />
-              
+
               <PrivacySection
                 number="5"
                 title="Authentication & Security"
@@ -130,7 +138,7 @@ export default function PrivacyPage() {
                   "• Audit logging: Security-relevant actions (login, password change, org changes) are logged.",
                 ]}
               />
-              
+
               <PrivacySection
                 number="6"
                 title="Your Rights & Choices"
@@ -144,7 +152,7 @@ export default function PrivacyPage() {
                   "• Withdraw consent: Disable or delete your account at any time.",
                 ]}
               />
-              
+
               <PrivacySection
                 number="7"
                 title="Cookies & Local Storage"
@@ -158,7 +166,7 @@ export default function PrivacyPage() {
                   "You can clear your session at any time by logging out, which removes all localStorage items.",
                 ]}
               />
-              
+
               <PrivacySection
                 number="8"
                 title="Children's Privacy"
@@ -167,16 +175,16 @@ export default function PrivacyPage() {
                   "RedOps is not directed at individuals under 18. We do not knowingly collect personal information from children. If you believe a child has provided us with personal information, please contact us to have it deleted.",
                 ]}
               />
-              
+
               <PrivacySection
                 number="9"
                 title="Changes to This Policy"
                 icon={<FileText className="h-6 w-6" />}
                 items={[
-                  "We may update this Privacy Policy from time to time. Material changes will be communicated via email (if you have a verified email) and/or a prominent notice in the platform. The \"Last updated\" date at the top of this page will be revised.",
+                  'We may update this Privacy Policy from time to time. Material changes will be communicated via email (if you have a verified email) and/or a prominent notice in the platform. The "Last updated" date at the top of this page will be revised.',
                 ]}
               />
-              
+
               <PrivacySection
                 number="10"
                 title="Contact"
@@ -187,7 +195,7 @@ export default function PrivacyPage() {
               />
             </div>
 
-            <div className="mt-12 pt-8 border-t border-border">
+            <div className="border-border mt-12 border-t pt-8">
               <Link href="/terms" className="text-primary hover:underline">
                 Read our Terms of Service →
               </Link>
@@ -210,17 +218,19 @@ function PrivacySection({ number, title, icon, items }: PrivacySectionProps) {
   return (
     <section>
       <div className="flex gap-4">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-lg shrink-0">
+        <div className="bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg font-bold">
           {number}
         </div>
         <div className="flex-1">
-          <div className="flex items-center gap-3 mb-3">
+          <div className="mb-3 flex items-center gap-3">
             <div className="text-primary">{icon}</div>
             <h2 className="text-xl font-semibold">{title}</h2>
           </div>
-          <div className="ml-10 space-y-2 text-muted-foreground text-sm">
+          <div className="text-muted-foreground ml-10 space-y-2 text-sm">
             {items.map((item, i) => (
-              <p key={i} className="leading-relaxed">{item}</p>
+              <p key={i} className="leading-relaxed">
+                {item}
+              </p>
             ))}
           </div>
         </div>

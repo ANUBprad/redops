@@ -123,7 +123,7 @@ export default function AttackRunDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">Attack Run</h1>
           <p className="text-muted-foreground">
@@ -163,7 +163,9 @@ export default function AttackRunDetailPage() {
             <CardTitle className="text-sm font-medium">Passed</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">{runData.items_passed}</div>
+            <div className="text-2xl font-bold text-green-700 dark:text-green-400">
+              {runData.items_passed}
+            </div>
           </CardContent>
         </Card>
         <Card>
@@ -171,7 +173,9 @@ export default function AttackRunDetailPage() {
             <CardTitle className="text-sm font-medium">Violations</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">{runData.items_violated}</div>
+            <div className="text-2xl font-bold text-red-700 dark:text-red-400">
+              {runData.items_violated}
+            </div>
           </CardContent>
         </Card>
         <Card>
@@ -179,7 +183,7 @@ export default function AttackRunDetailPage() {
             <CardTitle className="text-sm font-medium">Errors</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-gray-600">{runData.items_failed}</div>
+            <div className="text-muted-foreground text-2xl font-bold">{runData.items_failed}</div>
           </CardContent>
         </Card>
       </div>

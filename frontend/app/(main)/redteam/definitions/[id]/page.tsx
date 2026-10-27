@@ -67,12 +67,12 @@ export default function AttackDefinitionDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">{def_.name}</h1>
           <p className="text-muted-foreground">{def_.description}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline">
             <Link href={`/redteam/definitions/${def_.id}/edit`}>Edit</Link>
           </Button>
