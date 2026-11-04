@@ -57,6 +57,9 @@ class SqlAlchemyAttackDefinitionRepository(AttackDefinitionRepository):
     async def list(self, query: AttackDefinitionQuery) -> PaginatedAttackDefinitions:
         stmt = select(AttackDefinitionModel)
 
+        if query.project_id is not None:
+            stmt = stmt.where(AttackDefinitionModel.project_id == query.project_id)
+
         if query.category:
             stmt = stmt.where(AttackDefinitionModel.category == query.category.value)
         if query.severity:

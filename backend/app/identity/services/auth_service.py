@@ -78,6 +78,7 @@ class AuthService:
             "email": user.email,
             "name": user.display_name,
             "status": user.status.value,
+            "version": user.version,
             "iat": now,
             "exp": now + timedelta(seconds=self._get_access_token_ttl()),
             "type": "access",

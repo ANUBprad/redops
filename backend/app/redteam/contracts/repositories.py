@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 
 @dataclass
 class AttackDefinitionQuery:
+    project_id: str | None = None
     category: AttackCategory | None = None
     severity: AttackSeverity | None = None
     status: AttackDefinitionStatus | None = None

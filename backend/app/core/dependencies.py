@@ -11,6 +11,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio.client import Client as TemporalClient
 
 from app.core.config import AppConfig, get_config
+from app.kernel.entities.base import UUIDv7
+from app.identity.domain.entities import User
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,6 +31,9 @@ async def get_current_user(request: Request) -> CurrentUser:
 
     Decodes the JWT access token from the Authorization header.
     Always requires a valid token — no anonymous fallback.
+    Also verifies the user's current status and token version match the
+    claims embedded in the token, preventing suspended/deactivated users
+    from using previously issued access tokens.
     """
     config = get_config()
     from fastapi import HTTPException
@@ -48,6 +53,29 @@ async def get_current_user(request: Request) -> CurrentUser:
         user_id = payload.get("sub", "")
         if not user_id:
             raise HTTPException(status_code=401, detail="Invalid token: missing subject")
+
+        # Fetch user from database to verify status and version
+        try:
+            session_factory = request.app.state.session_factory
+            async with session_factory() as session:
+                from app.kernel.entities.base import UUIDv7
+                from app.identity.domain.entities import User as IdentityUser
+                user = await session.get(IdentityUser, UUIDv7.from_str(user_id) if user_id else None)  # type: ignore
+        except Exception:
+            raise HTTPException(status_code=401, detail="Authentication error")
+        if user is None:
+            raise HTTPException(status_code=401, detail="User not found")
+
+        # Check that the token's claimed status matches the user's current status
+        token_status = payload.get("status")
+        if user.status.value != token_status:
+            raise HTTPException(status_code=401, detail="Account status changed; token invalidated")
+
+        # Check that the token's claimed version matches the user's current version
+        token_version = payload.get("version")
+        if user.version != token_version:
+            raise HTTPException(status_code=401, detail="Token version mismatch; token invalidated")
+
         return CurrentUser(
             user_id=user_id,
             email=payload.get("email", ""),

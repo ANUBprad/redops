@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.audit.schemas.responses import AuditLogListResponse, AuditLogResponse
@@ -84,6 +84,9 @@ async def list_user_audit_logs(
     session: AsyncSession = Depends(get_db_session),
 ) -> AuditLogListResponse:
     """List audit logs for a specific user."""
+    # Organization isolation: users can only access their own audit logs
+    if current_user.user_id != user_id:
+        raise HTTPException(status_code=404, detail="Audit logs not found")
     service = _get_service(session)
     logs = await service.list_user_logs(user_id, offset=offset, limit=limit)
     return AuditLogListResponse(

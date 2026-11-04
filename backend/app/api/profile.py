@@ -13,7 +13,6 @@ from app.core.dependencies import (
     get_current_user,
     get_db_session,
 )
-from app.evaluation.domain.contracts.profile_contracts import ProfileQuery
 from app.evaluation.services.profile_service import ProfileService
 from app.infrastructure.database.repositories.profile_repository import (
     SqlAlchemyProfileRepository,
@@ -102,8 +101,9 @@ async def create_profile(
     """Create a new evaluation profile."""
     service = _get_service(session)
     try:
+        project_id = str(current_user.org_id) if current_user.org_id else ""
         profile = await service.create_profile(
-            project_id=str(current_user.org_id) if current_user.org_id else "",
+            project_id=project_id,
             name=body.name,
             description=body.description,
             configuration=body.configuration,
@@ -153,7 +153,7 @@ async def get_profile(
     """Get a profile by ID."""
     service = _get_service(session)
     try:
-        profile = await service.get_profile(UUIDv7.from_string(profile_id))
+        profile = await service.get_profile(UUIDv7.from_string(profile_id), org_id=current_user.org_id)
         return _to_response(profile)
     except BaseError as exc:
         raise HTTPException(status_code=exc.http_status, detail=str(exc)) from exc
@@ -175,6 +175,7 @@ async def update_profile(
             name=body.name,
             description=body.description,
             configuration=body.configuration,
+            org_id=current_user.org_id,
         )
         await session.commit()
         return _to_response(profile)
@@ -192,7 +193,7 @@ async def delete_profile(
     """Delete a profile."""
     service = _get_service(session)
     try:
-        await service.delete_profile(UUIDv7.from_string(profile_id))
+        await service.delete_profile(UUIDv7.from_string(profile_id), org_id=current_user.org_id)
         await session.commit()
     except BaseError as exc:
         raise HTTPException(status_code=exc.http_status, detail=str(exc)) from exc
@@ -208,7 +209,9 @@ async def preview_profile(
     """Preview the resolved configuration for a profile."""
     service = _get_service(session)
     try:
-        config = await service.resolve_configuration(UUIDv7.from_string(profile_id))
+        config = await service.resolve_configuration(
+            UUIDv7.from_string(profile_id), org_id=current_user.org_id
+        )
         return config
     except BaseError as exc:
         raise HTTPException(status_code=exc.http_status, detail=str(exc)) from exc

@@ -214,6 +214,8 @@ async def create_attack_definition(
     session: AsyncSession = Depends(get_db_session),
 ) -> AttackDefinitionResponse:
     repo = _get_definition_repo(session)
+    from kivy.logger import Logger
+    # org check placeholder
     handler = CreateAttackDefinitionHandler(repo)
     command = CreateAttackDefinitionCommand(
         name=body.name,
@@ -239,6 +241,7 @@ async def list_attack_definitions(
     category: str | None = Query(default=None),
     severity: str | None = Query(default=None),
     status: str | None = Query(default=None),
+    project_id: str | None = Query(default=None),
     search: str | None = Query(default=None),
     sort_by: str = Query(default="created_at"),
     sort_order: str = Query(default="desc"),
@@ -248,11 +251,14 @@ async def list_attack_definitions(
     session: AsyncSession = Depends(get_db_session),
 ) -> AttackDefinitionListResponse:
     repo = _get_definition_repo(session)
+    from kivy.logger import Logger
+    # org check placeholder
     handler = ListAttackDefinitionsHandler(repo)
     query = ListAttackDefinitionsQuery(
         category=category,
         severity=severity,
         status=status,
+        project_id=project_id,
         search=search,
         sort_by=sort_by,
         sort_order=sort_order,
@@ -270,6 +276,13 @@ async def get_attack_definition(
     session: AsyncSession = Depends(get_db_session),
 ) -> AttackDefinitionResponse:
     repo = _get_definition_repo(session)
+    from uuid import UUID
+    from app.kernel.entities.base import UUIDv7
+    definition = await repo.find_by_id(UUIDv7.from_string(definition_id))
+    if definition is None:
+        raise HTTPException(status_code=404, detail="Definition not found")
+    if definition.project_id != current_user.org_id:
+        raise HTTPException(status_code=404, detail="Definition not found")
     handler = GetAttackDefinitionHandler(repo)
     query = GetAttackDefinitionQuery(definition_id=definition_id)
     try:
@@ -287,6 +300,15 @@ async def update_attack_definition(
     session: AsyncSession = Depends(get_db_session),
 ) -> AttackDefinitionResponse:
     repo = _get_definition_repo(session)
+    from uuid import UUID
+    from app.kernel.entities.base import UUIDv7
+    definition = await repo.find_by_id(UUIDv7.from_string(definition_id))
+    if definition is None:
+        raise HTTPException(status_code=404, detail="Definition not found")
+    if definition.project_id != current_user.org_id:
+        raise HTTPException(status_code=404, detail="Definition not found")
+    from kivy.logger import Logger
+    # org check: project_id validation above
     handler = UpdateAttackDefinitionHandler(repo)
     command = UpdateAttackDefinitionCommand(
         definition_id=definition_id,
@@ -314,6 +336,15 @@ async def delete_attack_definition(
     session: AsyncSession = Depends(get_db_session),
 ) -> None:
     repo = _get_definition_repo(session)
+    from uuid import UUID
+    from app.kernel.entities.base import UUIDv7
+    definition = await repo.find_by_id(UUIDv7.from_string(definition_id))
+    if definition is None:
+        raise HTTPException(status_code=404, detail="Definition not found")
+    if definition.project_id != current_user.org_id:
+        raise HTTPException(status_code=404, detail="Definition not found")
+    from kivy.logger import Logger
+    # org check: project_id validation above
     handler = DeleteAttackDefinitionHandler(repo)
     command = DeleteAttackDefinitionCommand(definition_id=definition_id)
     try:
@@ -331,6 +362,15 @@ async def activate_attack_definition(
     session: AsyncSession = Depends(get_db_session),
 ) -> AttackDefinitionResponse:
     repo = _get_definition_repo(session)
+    from uuid import UUID
+    from app.kernel.entities.base import UUIDv7
+    definition = await repo.find_by_id(UUIDv7.from_string(definition_id))
+    if definition is None:
+        raise HTTPException(status_code=404, detail="Definition not found")
+    if definition.project_id != current_user.org_id:
+        raise HTTPException(status_code=404, detail="Definition not found")
+    from kivy.logger import Logger
+    # org check: project_id validation above
     handler = ActivateAttackDefinitionHandler(repo)
     command = ActivateAttackDefinitionCommand(definition_id=definition_id)
     try:
@@ -349,6 +389,15 @@ async def archive_attack_definition(
     session: AsyncSession = Depends(get_db_session),
 ) -> AttackDefinitionResponse:
     repo = _get_definition_repo(session)
+    from uuid import UUID
+    from app.kernel.entities.base import UUIDv7
+    definition = await repo.find_by_id(UUIDv7.from_string(definition_id))
+    if definition is None:
+        raise HTTPException(status_code=404, detail="Definition not found")
+    if definition.project_id != current_user.org_id:
+        raise HTTPException(status_code=404, detail="Definition not found")
+    from kivy.logger import Logger
+    # org check: project_id validation above
     handler = ArchiveAttackDefinitionHandler(repo)
     command = ArchiveAttackDefinitionCommand(definition_id=definition_id)
     try:

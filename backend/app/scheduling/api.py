@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.dependencies import CurrentUser, get_current_user, get_db_session
@@ -75,10 +75,15 @@ async def list_schedules(
     current_user: CurrentUser = Depends(get_current_user),
     session: AsyncSession = Depends(get_db_session),
 ) -> list[ScheduleResponse]:
-    """List active schedules."""
+    """List active schedules for the current user's organization."""
     service = _get_service(session)
     schedules = await service.list_active_schedules()
-    return [_schedule_to_response(s) for s in schedules]
+    # Organization isolation: only return schedules belonging to user's org
+    filtered = [
+        s for s in schedules
+        if s.organization_id == current_user.org_id
+    ]
+    return [_schedule_to_response(s) for s in filtered]
 
 
 @schedules_router.get("/{schedule_id}", response_model=ScheduleResponse)
@@ -91,9 +96,11 @@ async def get_schedule(
     service = _get_service(session)
     try:
         schedule = await service.get_schedule(schedule_id)
-        return _schedule_to_response(schedule)
     except BaseError as exc:
         raise HTTPException(status_code=exc.http_status, detail=str(exc)) from exc
+    if schedule.organization_id != current_user.org_id:
+        raise HTTPException(status_code=404, detail="Schedule not found")
+    return _schedule_to_response(schedule)
 
 
 @schedules_router.post("/{schedule_id}/pause", response_model=ScheduleResponse)
@@ -105,10 +112,13 @@ async def pause_schedule(
     """Pause a schedule."""
     service = _get_service(session)
     try:
-        schedule = await service.pause_schedule(schedule_id)
-        return _schedule_to_response(schedule)
+        schedule = await service.get_schedule(schedule_id)
     except BaseError as exc:
         raise HTTPException(status_code=exc.http_status, detail=str(exc)) from exc
+    if schedule.organization_id != current_user.org_id:
+        raise HTTPException(status_code=404, detail="Schedule not found")
+    schedule = await service.pause_schedule(schedule_id)
+    return _schedule_to_response(schedule)
 
 
 @schedules_router.post("/{schedule_id}/resume", response_model=ScheduleResponse)
@@ -120,10 +130,13 @@ async def resume_schedule(
     """Resume a schedule."""
     service = _get_service(session)
     try:
-        schedule = await service.resume_schedule(schedule_id)
-        return _schedule_to_response(schedule)
+        schedule = await service.get_schedule(schedule_id)
     except BaseError as exc:
         raise HTTPException(status_code=exc.http_status, detail=str(exc)) from exc
+    if schedule.organization_id != current_user.org_id:
+        raise HTTPException(status_code=404, detail="Schedule not found")
+    schedule = await service.resume_schedule(schedule_id)
+    return _schedule_to_response(schedule)
 
 
 @schedules_router.delete("/{schedule_id}", status_code=204)
@@ -135,6 +148,9 @@ async def delete_schedule(
     """Delete a schedule."""
     service = _get_service(session)
     try:
-        await service.delete_schedule(schedule_id)
+        schedule = await service.get_schedule(schedule_id)
     except BaseError as exc:
         raise HTTPException(status_code=exc.http_status, detail=str(exc)) from exc
+    if schedule.organization_id != current_user.org_id:
+        raise HTTPException(status_code=404, detail="Schedule not found")
+    await service.delete_schedule(schedule_id)
