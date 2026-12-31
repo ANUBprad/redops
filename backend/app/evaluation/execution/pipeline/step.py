@@ -40,6 +40,7 @@ class StepDependency:
     step_id: UUIDv7
     dependency_type: DependencyType = DependencyType.HARD
 
+
 @dataclass(frozen=True, slots=True)
 class ExecutionStep:
     """The smallest executable unit in the pipeline.
