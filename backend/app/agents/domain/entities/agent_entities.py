@@ -5,7 +5,6 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from app.agents.domain.state_machine.run_state_machine import AgentRunStateMachine
 from app.agents.domain.enums.agent_enums import (
     AgentCancellationReason,
     AgentRunFailureReason,
@@ -13,6 +12,7 @@ from app.agents.domain.enums.agent_enums import (
     AgentRunStatus,
     StepStatus,
 )
+from app.agents.domain.state_machine.run_state_machine import AgentRunStateMachine
 from app.agents.domain.events.agent_events import (
     AgentCheckpointCreated,
     AgentRunCancelled,
