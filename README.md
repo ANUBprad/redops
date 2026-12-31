@@ -335,7 +335,6 @@ redops/
 │   ├── lib/                 # API client, utilities
 │   ├── providers/           # React context providers (auth, query, theme)
 │   ├── public/              # Static assets
-│   ├── src/                 # Shared source modules
 │   ├── styles/              # Global CSS (Tailwind CSS 4 theme)
 │   ├── tests/               # Frontend test suite (vitest)
 │   ├── types/               # Shared TypeScript types
