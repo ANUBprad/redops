@@ -145,7 +145,7 @@ describe("SSE authentication", () => {
       .fn()
       .mockResolvedValueOnce({
         done: false,
-        value: new TextEncoder().encode("data: hello\\n\\n"),
+        value: new TextEncoder().encode("data: hello\n\n"),
       })
       .mockResolvedValueOnce({ done: true, value: undefined });
     fetchSpy.mockResolvedValue({
