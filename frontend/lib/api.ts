@@ -46,7 +46,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-class AuthenticatedEventSource extends EventTarget implements EventSource {
+class AuthenticatedEventSource extends EventTarget {
   private controller: AbortController;
   private _onmessage: ((event: MessageEvent) => void) | null = null;
   private _onerror: ((event: Event) => void) | null = null;
@@ -160,7 +160,7 @@ class AuthenticatedEventSource extends EventTarget implements EventSource {
 }
 
 function createAuthenticatedEventSource(url: string): EventSource {
-  return new AuthenticatedEventSource(url);
+  return new AuthenticatedEventSource(url) as unknown as EventSource;
 }
 
 export const api = {
