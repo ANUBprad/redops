@@ -143,6 +143,15 @@ class TestAgentRun:
         run.cancel(force=True)
         assert run.status == AgentRunStatus.CANCELLED
 
+    def test_state_machine_allows_forced_cancel_from_running(self) -> None:
+        run = _make_run()
+        run.queue()
+        run.start(total_steps=1)
+
+        assert run.can_transition_to(AgentRunStatus.CANCELLED)
+        run.cancel(force=True)
+        assert run.status == AgentRunStatus.CANCELLED
+
     def test_timeout(self) -> None:
         run = _make_run()
         run.queue()

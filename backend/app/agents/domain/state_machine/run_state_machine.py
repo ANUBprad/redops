@@ -17,6 +17,7 @@ _VALID_TRANSITIONS: dict[AgentRunStatus, frozenset[AgentRunStatus]] = {
             AgentRunStatus.PAUSED,
             AgentRunStatus.TIMEDOUT,
             AgentRunStatus.CANCELLING,
+            AgentRunStatus.CANCELLED,
         }
     ),
     AgentRunStatus.PAUSED: frozenset({AgentRunStatus.RUNNING, AgentRunStatus.CANCELLED}),

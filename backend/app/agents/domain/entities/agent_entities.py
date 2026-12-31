@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
+from app.agents.domain.state_machine.run_state_machine import AgentRunStateMachine
 from app.agents.domain.enums.agent_enums import (
     AgentCancellationReason,
     AgentRunFailureReason,
@@ -220,7 +221,7 @@ class AgentRun(AggregateRoot, VersionMixin):
 
     def _can_transition_to(self, target: AgentRunStatus) -> bool:
         """Check if transition is valid."""
-        return _VALID_TRANSITIONS.get(self._status, frozenset()).__contains__(target)
+        return _STATE_MACHINE.can_transition(self._status, target)
 
     def queue(self) -> None:
         if not self._transition_to(AgentRunStatus.QUEUED):
@@ -399,22 +400,4 @@ class AgentRunTransitionError(DomainError):
         )
 
 
-_VALID_TRANSITIONS: dict[AgentRunStatus, frozenset[AgentRunStatus]] = {
-    AgentRunStatus.CREATED: frozenset({AgentRunStatus.QUEUED}),
-    AgentRunStatus.QUEUED: frozenset({AgentRunStatus.STARTING, AgentRunStatus.CANCELLED}),
-    AgentRunStatus.STARTING: frozenset(
-        {AgentRunStatus.RUNNING, AgentRunStatus.FAILED, AgentRunStatus.CANCELLED}
-    ),
-    AgentRunStatus.RUNNING: frozenset(
-        {
-            AgentRunStatus.COMPLETED,
-            AgentRunStatus.FAILED,
-            AgentRunStatus.PAUSED,
-            AgentRunStatus.TIMEDOUT,
-            AgentRunStatus.CANCELLING,
-            AgentRunStatus.CANCELLED,
-        }
-    ),
-    AgentRunStatus.PAUSED: frozenset({AgentRunStatus.RUNNING, AgentRunStatus.CANCELLED}),
-    AgentRunStatus.CANCELLING: frozenset({AgentRunStatus.CANCELLED}),
-}
+_STATE_MACHINE = AgentRunStateMachine()
