@@ -9,13 +9,15 @@ handlers, ensuring no duplicate business logic.
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 from datetime import timedelta
+from typing import Any
 
 from temporalio import workflow
 
 with workflow.unsafe.imports_passed_through():
-    from temporalio.common import RetryPolicy
+    from temporalio.common import ActivityCancellationType, RetryPolicy
 
     from app.agents.temporal.activities import (
         CancelAgentRunInput,
@@ -69,10 +71,13 @@ class AgentRunWorkflow:
 
     def __init__(self) -> None:
         self._cancel_requested: bool = False
+        self._loop_activity_handle: Any = None
 
     @workflow.signal
     def cancel(self) -> None:
         self._cancel_requested = True
+        if self._loop_activity_handle is not None:
+            self._loop_activity_handle.cancel()
 
     @workflow.run
     async def run(
@@ -133,7 +138,7 @@ class AgentRunWorkflow:
                 status="cancelled",
             )
 
-        loop_result: ExecuteAgentLoopResult = await workflow.execute_activity(
+        self._loop_activity_handle = workflow.start_activity(
             execute_agent_loop_activity,
             ExecuteAgentLoopInput(
                 run_id=input.run_id,
@@ -145,8 +150,32 @@ class AgentRunWorkflow:
             ),
             start_to_close_timeout=timedelta(minutes=10),
             schedule_to_close_timeout=timedelta(minutes=15),
+            heartbeat_timeout=timedelta(seconds=15),
+            cancellation_type=ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
             retry_policy=agent_loop_retry,
         )
+        try:
+            loop_result: ExecuteAgentLoopResult = await self._loop_activity_handle
+        except asyncio.CancelledError:
+            # The activity normally persists cancellation before propagating
+            # it. This fallback also covers cancellation before it starts.
+            await workflow.execute_activity(
+                cancel_agent_run_activity,
+                CancelAgentRunInput(
+                    run_id=input.run_id,
+                    reason="user_cancelled",
+                    force=True,
+                ),
+                start_to_close_timeout=activity_start_to_close,
+                schedule_to_close_timeout=activity_schedule_to_close,
+                retry_policy=lifecycle_retry,
+            )
+            return AgentRunWorkflowResult(
+                run_id=input.run_id,
+                status="cancelled",
+            )
+        finally:
+            self._loop_activity_handle = None
 
         if not loop_result.success:
             await workflow.execute_activity(

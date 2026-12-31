@@ -225,6 +225,8 @@ class CancelAgentRunHandler:
 
     async def handle(self, command: CancelAgentRunCommand) -> AgentRun:
         run = await self._get_run(command.run_id)
+        if run.status == AgentRunStatus.CANCELLED:
+            return run
         reason = AgentCancellationReason(command.reason)
         run.cancel(reason=reason, force=command.force)
         await self._repository.save(run)
