@@ -14,7 +14,6 @@ from app.agents.application.run_commands import (
     CreateAgentRunCommand,
     GetAgentRunQuery,
     ListAgentRunsQuery,
-    QueueAgentRunCommand,
     RetryAgentRunCommand,
 )
 from app.agents.application.run_handlers import (
@@ -22,7 +21,6 @@ from app.agents.application.run_handlers import (
     CreateAgentRunHandler,
     GetAgentRunHandler,
     ListAgentRunsHandler,
-    QueueAgentRunHandler,
     RetryAgentRunHandler,
 )
 from app.agents.temporal.workflow import AgentRunWorkflow, AgentRunWorkflowInput
@@ -159,25 +157,28 @@ async def create_agent_run(
     )
     try:
         run = await handler.handle(command)
-        await session.flush()
-
         workflow_id = f"agent-run-{run.id}"
+        run.workflow_id = workflow_id
+        await repo.save(run)
+        # Temporal activities use independent database sessions. Commit the
+        # CREATED run before starting the workflow so its queue activity can
+        # reliably load it. The workflow owns the CREATED -> QUEUED transition.
+        await session.commit()
+
         await temporal_client.start_workflow(
             AgentRunWorkflow.run,
             AgentRunWorkflowInput(
                 run_id=str(run.id),
-                max_steps=body.max_steps,
+                provider_name=run.config.profile.provider_name,
+                model_id=run.config.profile.model_id,
+                system_prompt=run.config.profile.system_prompt or "",
+                tools=run.config.tools,
+                max_steps=run.config.max_steps,
             ),
             id=workflow_id,
             task_queue=config.temporal_task_queue,
             execution_timeout=timedelta(hours=1),
         )
-
-        queue_handler = QueueAgentRunHandler(repo)
-        queue_command = QueueAgentRunCommand(run_id=str(run.id))
-        run = await queue_handler.handle(queue_command)
-        run.workflow_id = workflow_id
-        await repo.save(run)
     except BaseError as exc:
         raise HTTPException(status_code=exc.http_status, detail=str(exc)) from exc
     return _run_to_response(run)
