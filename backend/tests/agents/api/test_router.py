@@ -17,7 +17,9 @@ from app.core.dependencies import CurrentUser
 
 
 @pytest.mark.asyncio
-async def test_retry_agent_run_schedules_workflow_after_commit(monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_retry_agent_run_schedules_workflow_after_commit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     run = AgentRun(
         agent_name="retry-test",
         config=AgentConfiguration(
@@ -31,13 +33,22 @@ async def test_retry_agent_run_schedules_workflow_after_commit(monkeypatch: pyte
             max_steps=7,
         ),
     )
-    repo = SimpleNamespace(save=AsyncMock())
+    events: list[str] = []
+    repo = SimpleNamespace(
+        save=AsyncMock(side_effect=lambda _run: events.append("save")),
+    )
     handler = SimpleNamespace(handle=AsyncMock(return_value=run))
     monkeypatch.setattr(router, "_get_repository", lambda _session: repo)
     monkeypatch.setattr(router, "RetryAgentRunHandler", lambda _repo: handler)
 
-    session = SimpleNamespace(commit=AsyncMock())
-    temporal_client = SimpleNamespace(start_workflow=AsyncMock())
+    session = SimpleNamespace(
+        commit=AsyncMock(side_effect=lambda: events.append("commit")),
+    )
+    temporal_client = SimpleNamespace(
+        start_workflow=AsyncMock(
+            side_effect=lambda *_args, **_kwargs: events.append("start_workflow"),
+        ),
+    )
     config = SimpleNamespace(temporal_task_queue="agents")
 
     response = await router.retry_agent_run(
@@ -54,6 +65,7 @@ async def test_retry_agent_run_schedules_workflow_after_commit(monkeypatch: pyte
     repo.save.assert_awaited_once_with(run)
     session.commit.assert_awaited_once()
     temporal_client.start_workflow.assert_awaited_once()
+    assert events == ["save", "commit", "start_workflow"]
     args = temporal_client.start_workflow.await_args
     assert args.args[0] is router.AgentRunWorkflow.run
     workflow_input = args.args[1]
