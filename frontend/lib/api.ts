@@ -46,7 +46,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-class AuthenticatedEventSource implements EventSource {
+class AuthenticatedEventSource extends EventTarget implements EventSource {
   private controller: AbortController;
   private _onmessage: ((event: MessageEvent) => void) | null = null;
   private _onerror: ((event: Event) => void) | null = null;
@@ -59,10 +59,18 @@ class AuthenticatedEventSource implements EventSource {
   readonly CLOSED = 2;
 
   constructor(url: string) {
+    super();
     this.url = url;
     this.controller = new AbortController();
     this.readyState = 0;
     this.connect();
+  }
+
+  private emit(event: Event): void {
+    if (event.type === "open") this._onopen?.(event);
+    else if (event.type === "message") this._onmessage?.(event as MessageEvent);
+    else if (event.type === "error") this._onerror?.(event);
+    this.dispatchEvent(event);
   }
 
   private async connect(): Promise<void> {
@@ -80,17 +88,17 @@ class AuthenticatedEventSource implements EventSource {
 
       if (!response.ok) {
         this.readyState = 2;
-        this._onerror?.(new Event("error"));
+        this.emit(new Event("error"));
         return;
       }
 
       this.readyState = 1;
-      this._onopen?.(new Event("open"));
+      this.emit(new Event("open"));
 
       const reader = response.body?.getReader();
       if (!reader) {
         this.readyState = 2;
-        this._onerror?.(new Event("error"));
+        this.emit(new Event("error"));
         return;
       }
 
@@ -108,7 +116,7 @@ class AuthenticatedEventSource implements EventSource {
         for (const line of lines) {
           if (line.startsWith("data: ")) {
             const data = line.slice(6);
-            this._onmessage?.({ data } as MessageEvent);
+            this.emit(new MessageEvent("message", { data }));
           }
         }
       }
@@ -149,11 +157,6 @@ class AuthenticatedEventSource implements EventSource {
     this.controller.abort();
   }
 
-  addEventListener(): void {}
-  removeEventListener(): void {}
-  dispatchEvent(): boolean {
-    return true;
-  }
 }
 
 function createAuthenticatedEventSource(url: string): EventSource {

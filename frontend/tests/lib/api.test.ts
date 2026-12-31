@@ -140,6 +140,35 @@ describe("SSE authentication", () => {
     source.close();
   });
 
+  it("dispatches message events to EventTarget listeners", async () => {
+    const read = vi
+      .fn()
+      .mockResolvedValueOnce({
+        done: false,
+        value: new TextEncoder().encode("data: hello\\n\\n"),
+      })
+      .mockResolvedValueOnce({ done: true, value: undefined });
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      body: { getReader: () => ({ read }) },
+      headers: new Headers(),
+    } as unknown as Response);
+
+    const source = api.streamEvents("run-listener");
+    const removedListener = vi.fn<(event: MessageEvent) => void>();
+    const listener = vi.fn<(event: MessageEvent) => void>();
+    source.addEventListener("message", removedListener);
+    source.removeEventListener("message", removedListener);
+    source.addEventListener("message", listener);
+
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    expect(removedListener).not.toHaveBeenCalled();
+    expect(listener).toHaveBeenCalledOnce();
+    expect(listener.mock.calls[0]?.[0].data).toBe("hello");
+    source.close();
+  });
+
   it("SSE connection does not send Authorization when token missing", async () => {
     localStorage.removeItem("redops-access-token");
 
