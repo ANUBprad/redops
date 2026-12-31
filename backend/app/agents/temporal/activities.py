@@ -397,7 +397,15 @@ async def execute_agent_loop_activity(
         if activity.in_activity():
             activity.heartbeat(f"agent loop finished run_id={input.run_id}")
 
-        if loop_result.success:
+        if loop_result.status == "cancelled":
+            cancel_handler = CancelAgentRunHandler(repo)
+            cancel_command = CancelAgentRunCommand(
+                run_id=input.run_id,
+                reason="user_cancelled",
+                force=True,
+            )
+            await cancel_handler.handle(cancel_command)
+        elif loop_result.success:
             complete_handler = CompleteAgentRunHandler(repo)
             complete_command = CompleteAgentRunCommand(run_id=input.run_id)
             await complete_handler.handle(complete_command)
