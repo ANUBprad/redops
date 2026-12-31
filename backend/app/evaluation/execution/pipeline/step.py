@@ -40,13 +40,6 @@ class StepDependency:
     step_id: UUIDv7
     dependency_type: DependencyType = DependencyType.HARD
 
-    def __post_init__(self) -> None:
-        """Validate dependency invariants."""
-        if self.dependency_type == DependencyType.SOFT:
-            # Soft dependencies are informational only
-            pass
-
-
 @dataclass(frozen=True, slots=True)
 class ExecutionStep:
     """The smallest executable unit in the pipeline.
