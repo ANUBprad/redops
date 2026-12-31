@@ -12,6 +12,7 @@ from app.evaluation.execution.contracts.planner import ExecutionPlanner, PlanEst
 from app.evaluation.execution.pipeline.plan import ExecutionPlan, PlanMetadata
 from app.evaluation.execution.pipeline.step import ExecutionStep, StepDependency
 from app.evaluation.execution.stages.types import StageType
+from app.evaluation.execution.validators.validators import PlanValidator
 
 if TYPE_CHECKING:
     from app.evaluation.data.dataset import DatasetItem
@@ -67,17 +68,8 @@ class EvaluationPlanner(ExecutionPlanner):
         )
 
     async def validate_plan(self, plan: ExecutionPlan) -> list[str]:
-        """Validate an execution plan for correctness."""
-        errors: list[str] = []
-        if not plan.stages:
-            errors.append("Plan has no stages")
-        if plan.total_items < 0:
-            errors.append(f"Invalid total_items: {plan.total_items}")
-        if plan.run_id is None:
-            errors.append("Plan is missing run_id")
-        if not plan.steps and plan.total_items > 0:
-            errors.append("Plan has items but no steps")
-        return errors
+        """Validate an execution plan using the shared plan validator."""
+        return list(PlanValidator.validate(plan).errors)
 
     async def estimate(self, run: EvaluationRun) -> PlanEstimate:
         """Provide a resource estimate for executing the run."""

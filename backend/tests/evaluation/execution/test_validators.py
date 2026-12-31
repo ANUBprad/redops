@@ -58,6 +58,16 @@ class TestPlanValidator:
         assert not result.valid
         assert "at least one step" in result.errors[0]
 
+    def test_zero_items_without_steps(self) -> None:
+        """Verify an empty plan is valid when there is no work to execute."""
+        plan = ExecutionPlan.create(
+            run_id=UUIDv7.generate(),
+            stages=[StageType.PLANNING],
+            total_items=0,
+        )
+        result = PlanValidator.validate(plan)
+        assert result.valid
+
     def test_empty_stages(self) -> None:
         """Verify plan without stages fails."""
         plan = ExecutionPlan.create(

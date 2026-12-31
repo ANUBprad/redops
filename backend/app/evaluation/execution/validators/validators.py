@@ -53,18 +53,21 @@ class PlanValidator:
         """
         errors: list[str] = []
 
-        if len(plan.steps) == 0:
-            errors.append("Plan must contain at least one step")
+        if not plan.steps and plan.total_items > 0:
+            errors.append("Plan has no steps (must contain at least one step)")
 
-        if len(plan.stages) == 0:
-            errors.append("Plan must contain at least one stage")
+        if not plan.stages:
+            errors.append("Plan has no stages (must contain at least one stage)")
+
+        if plan.run_id is None:
+            errors.append("Plan is missing run_id")
 
         stage_types_in_plan = {step.stage_type for step in plan.steps}
         if stage_types_in_plan - set(plan.stages):
             errors.append("Plan has steps referencing stages not declared in the plan")
 
         if plan.total_items < 0:
-            errors.append("Total items cannot be negative")
+            errors.append(f"total_items cannot be negative: {plan.total_items}")
 
         seen_step_ids = {step.step_id for step in plan.steps}
         if len(seen_step_ids) != len(plan.steps):
