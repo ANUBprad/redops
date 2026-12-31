@@ -275,13 +275,35 @@ async def retry_agent_run(
     current_user: CurrentUser = Depends(get_current_user),
     session: AsyncSession = Depends(get_db_session),
     _owned: None = Depends(require_owned_agent_run),
+    temporal_client: TemporalClient = Depends(get_temporal_client),
+    config: AppConfig = Depends(get_config_dependency),
 ) -> AgentRunResponse:
-    """Retry a failed agent run."""
+    """Retry a failed agent run and schedule its new execution."""
     repo = _get_repository(session)
     handler = RetryAgentRunHandler(repo)
     command = RetryAgentRunCommand(run_id=run_id)
     try:
         run = await handler.handle(command)
+        workflow_id = f"agent-run-{run.id}"
+        run.workflow_id = workflow_id
+        await repo.save(run)
+        # The workflow uses its own database sessions, so the new run must
+        # be committed before Temporal can start its lifecycle activities.
+        await session.commit()
+        await temporal_client.start_workflow(
+            AgentRunWorkflow.run,
+            AgentRunWorkflowInput(
+                run_id=str(run.id),
+                provider_name=run.config.profile.provider_name,
+                model_id=run.config.profile.model_id,
+                system_prompt=run.config.profile.system_prompt or "",
+                tools=run.config.tools,
+                max_steps=run.config.max_steps,
+            ),
+            id=workflow_id,
+            task_queue=config.temporal_task_queue,
+            execution_timeout=timedelta(hours=1),
+        )
     except BaseError as exc:
         raise HTTPException(status_code=exc.http_status, detail=str(exc)) from exc
     return _run_to_response(run)
