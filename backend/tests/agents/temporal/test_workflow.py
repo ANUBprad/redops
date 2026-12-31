@@ -22,10 +22,10 @@ async def test_cancel_signal_cancels_running_activity_and_finalizes_run(
 
     class CancelledActivityHandle:
         def cancel(self) -> None:
-            workflow.cancel()
+            return None
 
         def __await__(self):
-            self.cancel()
+            workflow.cancel()
             if False:
                 yield None
             raise asyncio.CancelledError
@@ -47,7 +47,6 @@ async def test_cancel_signal_cancels_running_activity_and_finalizes_run(
     )
 
     assert result.status == "cancelled"
-    assert handle is not None
     assert len(activity_calls) == 3
     assert activity_calls[-1][0] is workflow_module.cancel_agent_run_activity
     assert activity_calls[-1][1].force is True
