@@ -177,6 +177,19 @@ class AgentRunWorkflow:
         finally:
             self._loop_activity_handle = None
 
+        if loop_result.status == "timeout":
+            return AgentRunWorkflowResult(
+                run_id=input.run_id,
+                status="timedout",
+                total_steps=loop_result.total_steps,
+                total_llm_calls=loop_result.total_llm_calls,
+                total_tool_calls=loop_result.total_tool_calls,
+                total_tokens_input=loop_result.total_tokens_input,
+                total_tokens_output=loop_result.total_tokens_output,
+                total_cost_usd=loop_result.total_cost_usd,
+                total_duration_ms=loop_result.total_duration_ms,
+            )
+
         if not loop_result.success:
             await workflow.execute_activity(
                 fail_agent_run_activity,
