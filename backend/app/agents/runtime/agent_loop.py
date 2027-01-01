@@ -8,6 +8,7 @@ is reached.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import time
@@ -146,21 +147,32 @@ class AgentLoop:
                         status="cancelled",
                     )
 
+                elapsed_seconds = time.monotonic() - start
+                remaining_seconds = self._config.timeout_seconds - elapsed_seconds
+                if remaining_seconds <= 0:
+                    raise TimeoutError("Agent run exceeded its configured timeout")
+
                 step_start = time.monotonic()
 
                 if has_tools and isinstance(self._provider, ToolCallingProvider):
-                    response = await self._provider.chat_with_tools(
-                        messages=[self._dict_to_message(m) for m in messages],
-                        model="",
-                        tools=list(tools_schema),
+                    response = await asyncio.wait_for(
+                        self._provider.chat_with_tools(
+                            messages=[self._dict_to_message(m) for m in messages],
+                            model="",
+                            tools=list(tools_schema),
+                        ),
+                        timeout=remaining_seconds,
                     )
                 else:
                     from app.providers.contracts.chat import ChatProvider
 
                     if isinstance(self._provider, ChatProvider):
-                        response = await self._provider.chat(
-                            messages=[self._dict_to_message(m) for m in messages],
-                            model="",
+                        response = await asyncio.wait_for(
+                            self._provider.chat(
+                                messages=[self._dict_to_message(m) for m in messages],
+                                model="",
+                            ),
+                            timeout=remaining_seconds,
                         )
                     else:
                         msg = "Provider does not support chat"
@@ -301,6 +313,22 @@ class AgentLoop:
                 status="max_steps_reached",
             )
 
+        except TimeoutError:
+            elapsed = int((time.monotonic() - start) * 1000)
+            if recorder is not None:
+                recorder.set_status(TrajectoryStatus.TIMEOUT)
+            return AgentLoopResult(
+                success=False,
+                total_steps=step_count,
+                total_llm_calls=llm_call_count,
+                total_tool_calls=tool_call_count,
+                total_tokens_input=total_tokens_input,
+                total_tokens_output=total_tokens_output,
+                total_cost_usd=total_cost,
+                total_duration_ms=elapsed,
+                error="Agent run exceeded its configured timeout",
+                status="timeout",
+            )
         except Exception as exc:
             elapsed = int((time.monotonic() - start) * 1000)
             logger.exception("Agent loop execution failed")
