@@ -67,6 +67,13 @@ class FailAgentRunCommand:
 
 
 @dataclass(frozen=True, slots=True)
+class TimeoutAgentRunCommand:
+    """Command to mark a running agent run as timed out."""
+
+    run_id: str
+
+
+@dataclass(frozen=True, slots=True)
 class CancelAgentRunCommand:
     """Command to cancel a run."""
 

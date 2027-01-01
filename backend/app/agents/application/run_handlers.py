@@ -12,6 +12,7 @@ from app.agents.application.run_commands import (
     QueueAgentRunCommand,
     RetryAgentRunCommand,
     StartAgentRunCommand,
+    TimeoutAgentRunCommand,
     UpdateAgentRunProgressCommand,
 )
 from app.agents.domain.contracts.agent_contracts import (
@@ -202,6 +203,32 @@ class FailAgentRunHandler:
     async def handle(self, command: FailAgentRunCommand) -> AgentRun:
         run = await self._get_run(command.run_id)
         run.fail(error_code=command.error_code, error_message=command.error_message)
+        await self._repository.save(run)
+        return run
+
+    async def _get_run(self, run_id: str) -> AgentRun:
+        r_id = UUIDv7.from_string(run_id)
+        run = await self._repository.find_by_id(r_id)
+        if run is None:
+            raise NotFoundError(
+                message=f"Agent run not found: {run_id}",
+                resource_type="AgentRun",
+                resource_id=run_id,
+            )
+        return run
+
+
+class TimeoutAgentRunHandler:
+    """Handler for timing out agent runs."""
+
+    def __init__(self, repository: AgentRunRepository) -> None:
+        self._repository = repository
+
+    async def handle(self, command: TimeoutAgentRunCommand) -> AgentRun:
+        run = await self._get_run(command.run_id)
+        if run.status == AgentRunStatus.TIMEDOUT:
+            return run
+        run.timeout()
         await self._repository.save(run)
         return run
 

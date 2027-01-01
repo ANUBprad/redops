@@ -21,6 +21,7 @@ from app.agents.application.run_commands import (
     FailAgentRunCommand,
     QueueAgentRunCommand,
     StartAgentRunCommand,
+    TimeoutAgentRunCommand,
     UpdateAgentRunProgressCommand,
 )
 from app.agents.application.run_handlers import (
@@ -30,6 +31,7 @@ from app.agents.application.run_handlers import (
     FailAgentRunHandler,
     QueueAgentRunHandler,
     StartAgentRunHandler,
+    TimeoutAgentRunHandler,
     UpdateAgentRunProgressHandler,
 )
 from app.agents.domain.tool_execution import ToolRegistry
@@ -416,6 +418,9 @@ async def execute_agent_loop_activity(
                 force=True,
             )
             await cancel_handler.handle(cancel_command)
+        elif loop_result.status == "timeout":
+            timeout_handler = TimeoutAgentRunHandler(repo)
+            await timeout_handler.handle(TimeoutAgentRunCommand(run_id=input.run_id))
         elif loop_result.success:
             complete_handler = CompleteAgentRunHandler(repo)
             complete_command = CompleteAgentRunCommand(run_id=input.run_id)
