@@ -259,6 +259,14 @@ class AgentLoop:
                     tool_result = self._tool_executor.execute(tc.name, args)
                     tool_elapsed = int((time.monotonic() - tool_start) * 1000)
 
+                    # Synchronous tools cannot be interrupted safely in-process,
+                    # but a tool that returns after the run deadline must not let
+                    # the loop continue or report a successful/max-steps result.
+                    if time.monotonic() - start >= self._config.timeout_seconds:
+                        raise TimeoutError(
+                            "Agent run exceeded its configured timeout"
+                        )
+
                     if recorder is not None:
                         recorder.record_tool_call(
                             tool_call_id=tc.tool_call_id,
